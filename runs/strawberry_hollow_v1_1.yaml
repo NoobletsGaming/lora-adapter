@@ -1,0 +1,75 @@
+---
+job: extension
+config:
+  name: "strawberry_hollow_v1_1"
+  process:
+    - type: "diffusion_trainer"
+      training_folder: "runs"
+      device: "cuda:0"
+      trigger_word: "strawberryhollow"
+      performance_log_every: 50
+      network:
+        type: "lora"
+        linear: 32
+        linear_alpha: 32
+      save:
+        dtype: "bf16"
+        save_every: 250
+        max_step_saves_to_keep: 10
+        save_format: "diffusers"
+        push_to_hub: false
+      datasets:
+        - folder_path: "datasets/v1.1/train"
+          caption_ext: "txt"
+          caption_dropout_rate: 0.0
+          cache_latents_to_disk: true
+          resolution: [1024]
+          flip_x: false
+          flip_y: false
+      train:
+        batch_size: 1
+        steps: 1000
+        gradient_accumulation: 1
+        train_unet: true
+        train_text_encoder: false
+        gradient_checkpointing: true
+        noise_scheduler: "flowmatch"
+        optimizer: "adamw8bit"
+        timestep_type: "sigmoid"
+        content_or_style: "balanced"
+        optimizer_params:
+          weight_decay: 0.0001
+        cache_text_embeddings: true
+        lr: 0.0001
+        ema_config:
+          use_ema: false
+          ema_decay: 0.99
+        skip_first_sample: true
+        disable_sampling: true
+        dtype: "bf16"
+      model:
+        name_or_path: "black-forest-labs/FLUX.2-klein-base-4B"
+        arch: "flux2_klein_4b"
+        quantize: true
+        qtype: "float8"
+        quantize_te: true
+        qtype_te: "float8"
+        low_vram: true
+        layer_offloading: true
+        layer_offloading_transformer_percent: 0.0
+        layer_offloading_text_encoder_percent: 1.0
+      sample:
+        sampler: "flowmatch"
+        sample_every: 250
+        width: 1024
+        height: 1024
+        prompts:
+          - "strawberryhollow. A tiny fairy woodland mailbox carved from a curved honey wood log on a mossy twig post, topped with a shingled leaf lid and a tiny brass flag, single complete asset, elevated three-quarter view against a plain warm ivory background, soft contact shadow."
+        neg: ""
+        seed: 127
+        walk_seed: false
+        guidance_scale: 4.0
+        sample_steps: 20
+meta:
+  name: "[name]"
+  version: "1.1"

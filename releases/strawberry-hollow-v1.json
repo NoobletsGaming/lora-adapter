@@ -1,0 +1,22 @@
+{
+  "release": "strawberry-hollow-v1",
+  "version": "1.0",
+  "tag": "v1.0",
+  "filename": "strawberry-hollow-v1.safetensors",
+  "size_bytes": 92426776,
+  "selected_step": 750,
+  "sha256": "2917cbd40becf53348a9e419698579affb9ebe38cea8b8e40ec2ba7cfa34715a",
+  "download_url": "https://github.com/NoobletsGaming/lora-adapter/releases/download/v1.0/strawberry-hollow-v1.safetensors",
+  "base_model_train": "black-forest-labs/FLUX.2-klein-base-4B",
+  "base_model_infer": "flux-2-klein-4b-fp8.safetensors",
+  "trigger_word": "strawberryhollow",
+  "recommended_strength": 1.0,
+  "dataset_revision": "v1 (24 train, 6 holdout)",
+  "training_resolution": 1024,
+  "lora_rank": 32,
+  "lora_alpha": 32,
+  "learning_rate": 0.0001,
+  "workflow_api": "workflows/api/flux2_klein_4b_lora_api.json",
+  "license": "CC-BY-NC-4.0 (commercial rights reserved to NoobletsGaming)",
+  "notes": "Clean prompt adherence across architecture and props at strength 1.0; step 1000 showed early extra-door drift on cottage. Known gaps for v1.1: wild woodland flora, natural stones/moss, bark, and outdoor garden props."
+}

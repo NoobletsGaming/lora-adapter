@@ -1,0 +1,40 @@
+# Private / heavy training data & local caches (keep scaffold markers only)
+originals/*
+!originals/.gitkeep
+!originals/README.md
+
+datasets/*
+!datasets/.gitkeep
+!datasets/README.md
+
+candidates/*
+!candidates/.gitkeep
+!candidates/README.md
+
+# Training run outputs, checkpoints & sample renders (keep runs/*.yaml configs)
+runs/*/
+!runs/.gitkeep
+
+# Rendered benchmark grids & live smoke test images (keep benchmarks/prompts*.csv)
+benchmarks/*/
+benchmarks/*.png
+benchmarks/*.jpg
+
+# LoRA weights (distributed via GitHub Releases; see releases/active.json)
+releases/*.safetensors
+
+# Local 3D pipeline prototype (migrating to NoobletsGaming/hollow-forge)
+pipeline/
+scripts/asset_pipeline.py
+scripts/blender_retopo.py
+scripts/blender_bake_export.py
+scripts/retopo_mesh.py
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.log
+.DS_Store
+Thumbs.db

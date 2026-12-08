@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "repository": "NoobletsGaming/lora-adapter",
+  "active_release": "strawberry-hollow-v1.1",
+  "active_tag": "v1.1",
+  "manifest": "releases/strawberry-hollow-v1.1.json",
+  "available_releases": [
+    {
+      "release": "strawberry-hollow-v1",
+      "tag": "v1.0",
+      "manifest": "releases/strawberry-hollow-v1.json",
+      "status": "archived"
+    },
+    {
+      "release": "strawberry-hollow-v1.1",
+      "tag": "v1.1",
+      "manifest": "releases/strawberry-hollow-v1.1.json",
+      "status": "active"
+    }
+  ]
+}

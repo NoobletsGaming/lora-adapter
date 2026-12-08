@@ -1,0 +1,41 @@
+MIT License (Code, Configurations, Workflows, and Documentation)
+
+Copyright (c) 2026 NoobletsGaming
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+===============================================================================
+
+Model Weights License Addendum — CC BY-NC 4.0 (Strawberry Hollow LoRA Weights)
+
+All trained LoRA weight files distributed under GitHub Releases or referenced by
+this repository (including `strawberry-hollow-v1.safetensors`,
+`strawberry-hollow-v1.1.safetensors`, and `docs/showcase-v1.1.jpg`) are NOT
+covered by the MIT License above. They are licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/
+
+- You may download, inspect, evaluate, and run the LoRA weights locally for
+  non-commercial purposes with attribution to NoobletsGaming.
+- Commercial use, redistribution for commercial purposes, or derivative
+  commercial products are reserved exclusively to NoobletsGaming unless
+  explicitly licensed in writing.
+- Underlying base model weights (`FLUX.2-klein-base-4B` and
+  `flux-2-klein-4b-fp8`) remain subject to Black Forest Labs' respective license
+  terms.
