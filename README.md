@@ -80,7 +80,10 @@ lora-adapter/
 │   ├── prompts.csv                  # v1 6-prompt holdout benchmark suite
 │   └── prompts_v1_1.csv             # v1.1 8-prompt expanded benchmark suite
 ├── candidates/                      # Local candidate triage staging (.gitignore'd)
-├── datasets/                        # Built train/holdout splits (.gitignore'd)
+├── datasets/
+│   └── specs/
+│       ├── v1.json                  # Declarative v1 dataset manifest & split rules
+│       └── v1.1.json                # Declarative v1.1 dataset manifest & split rules
 ├── docs/
 │   └── showcase-v1.1.jpg            # Unseen v1.1 Step 750 benchmark preview grid
 ├── originals/                       # Approved source art + .txt captions (.gitignore'd)
@@ -93,11 +96,12 @@ lora-adapter/
 │   ├── strawberry_hollow_v1.yaml    # v1 1024px AI Toolkit config (24 images)
 │   └── strawberry_hollow_v1_1.yaml  # v1.1 1024px AI Toolkit config (88 images)
 ├── scripts/
-│   ├── benchmark_v1_1.py            # Render prompt sheets across checkpoints
-│   ├── build_dataset_v1.py          # Build v1 family-split dataset (with manifest)
-│   ├── build_dataset_v1_1.py        # Build v1.1 dataset from curated originals/
+│   ├── benchmark.py                 # Render prompt sheets across checkpoints
+│   ├── build_dataset.py             # Build & validate dataset splits from specs
 │   ├── comfy_run.py                 # Stdlib ComfyUI API workflow runner
 │   ├── fetch_release.py             # Download & SHA-256 verify LoRA releases
+│   ├── lora_common.py               # Shared paths, hashing & version helpers
+│   ├── publish_release.py           # Build-if-missing, promote & publish release
 │   ├── run_aitk.py                  # AI Toolkit launcher with 16 GB VRAM cache guard
 │   └── smoke_test.py                # Offline contract check + optional --live check
 ├── workflows/
@@ -117,9 +121,15 @@ lora-adapter/
 Tested on Windows with an RTX 4070 Ti SUPER (16 GB VRAM), using [Ostris AI Toolkit](https://github.com/ostris/ai-toolkit) and `black-forest-labs/FLUX.2-klein-base-4B`:
 
 1. **Stage your source art** in `originals/<category>/<slug>.png` with sidecar `<slug>.txt` captions (using the `strawberryhollow.` trigger prefix).
-2. **Build a dataset split:**
-   - Adapt `scripts/build_dataset_v1_1.py` (or write image+caption pairs directly to `datasets/v1.1/train/`).
-   - Output is expected in `datasets/v1.1/train/` (`datasets/v1/smoke/` for the quick 512px test).
+2. **Define & build a dataset split** in `datasets/specs/<version>.json`:
+   ```powershell
+   # List or validate specs offline
+   python scripts/build_dataset.py --list
+   python scripts/build_dataset.py v1_1 --validate-only
+
+   # Copy approved pairs into datasets/<version>/ and generate manifest.csv
+   python scripts/build_dataset.py v1_1 --clean
+   ```
 3. **Set tool paths** (or rely on defaults `C:\AI\ai-toolkit` and `C:\AI\ComfyUI_windows_portable`):
    ```powershell
    $env:AI_TOOLKIT_DIR = "C:\AI\ai-toolkit"
@@ -131,11 +141,27 @@ Tested on Windows with an RTX 4070 Ti SUPER (16 GB VRAM), using [Ostris AI Toolk
    & "$env:AI_TOOLKIT_DIR\.venv\Scripts\python.exe" scripts\run_aitk.py runs\strawberry_hollow_v1_1.yaml
    ```
    *(Use `scripts/run_aitk.py` rather than running `ai-toolkit/run.py` directly — it forces `TEXT_EMBED_CACHE_BATCH = 1` so text embedding caching fits cleanly inside 16 GB VRAM.)*
-5. **Benchmark checkpoints** side-by-side against `benchmarks/prompts_v1_1.csv`:
+5. **Benchmark checkpoints** side-by-side against `benchmarks/prompts_<slug>.csv`:
    ```powershell
-   & "$env:AI_TOOLKIT_DIR\.venv\Scripts\python.exe" scripts\benchmark_v1_1.py --steps 250 500 750 1000 --strength 1.0
+   & "$env:AI_TOOLKIT_DIR\.venv\Scripts\python.exe" scripts\benchmark.py v1_1 --steps 250 500 750 1000 --strength 1.0
    ```
 6. See [`strawberry-hollow-lora-guide.md`](strawberry-hollow-lora-guide.md) for captioning guidelines, holdout methodology, and strength/step trade-offs.
+
+---
+
+## Publishing a New Release
+
+`scripts/publish_release.py` automates snapshot completion, local promotion, SHA-256 manifest generation, `releases/active.json` activation, offline verification, Git commit/push, and GitHub Release upload:
+
+```bash
+# Preview what would run (builds & trains automatically if checkpoint is missing)
+python scripts/publish_release.py v1.2 --step 750 --dry-run
+
+# Build snapshot if not completed, promote as active, push metadata, and publish GitHub Release
+python scripts/publish_release.py v1.2 --step 750 --notes "Expanded garden props & woodland foliage" --install-comfy
+```
+
+Use `--no-train` if you only want to promote an already-trained checkpoint, or `--no-activate` to publish an archived release without changing `releases/active.json`.
 
 ---
 

@@ -1,4 +1,4 @@
-"""CPU-only smoke test for Strawberry Hollow lora-adapter contracts & configs.
+"""CPU-only smoke test for Strawberry Hollow lora-adapter contracts, specs & configs.
 
 Runs completely offline with Python stdlib only (no GPU or weights required).
 Pass --live to also run 1 fixed generation test against a running ComfyUI server.
@@ -8,14 +8,15 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-LORA_ROOT = Path(__file__).resolve().parent.parent
+from build_dataset import validate_spec
+from lora_common import LORA_ROOT, RELEASES_DIR, RUNS_DIR, SPECS_DIR, load_active_index, sha256_file
+
 REQUIRED_RELEASE_KEYS = (
     "release",
     "tag",
@@ -34,18 +35,8 @@ LIVE_SMOKE_PROMPT = (
 )
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def run_offline_checks() -> dict:
-    active_path = LORA_ROOT / "releases" / "active.json"
-    assert active_path.exists(), f"Missing {active_path}"
-    active = json.loads(active_path.read_text(encoding="utf-8"))
+    active = load_active_index()
     for key in ("schema_version", "repository", "active_release", "active_tag", "manifest", "available_releases"):
         assert key in active, f"releases/active.json missing key: {key}"
 
@@ -68,7 +59,14 @@ def run_offline_checks() -> dict:
         manifests[m["release"]] = m
     print(f"[OK] Release index & manifests ({len(manifests)} releases + workflow API nodes valid)")
 
-    yamls = sorted((LORA_ROOT / "runs").glob("*.yaml"))
+    specs = sorted(SPECS_DIR.glob("*.json"))
+    assert specs, f"No dataset specs found under {SPECS_DIR}"
+    for sp_path in specs:
+        sp = json.loads(sp_path.read_text(encoding="utf-8"))
+        validate_spec(sp, sp_path.name)
+    print(f"[OK] Dataset specs valid ({len(specs)} specs, zero family overlap or duplicate IDs)")
+
+    yamls = sorted(RUNS_DIR.glob("*.yaml"))
     assert yamls, "No training YAML configs found under runs/"
     for yp in yamls:
         text = yp.read_text(encoding="utf-8")
@@ -86,7 +84,7 @@ def run_offline_checks() -> dict:
     print("[OK] Benchmark prompt CSVs parsed cleanly")
 
     active_m = manifests[active["active_release"]]
-    weights_path = LORA_ROOT / "releases" / active_m["filename"]
+    weights_path = RELEASES_DIR / active_m["filename"]
     if weights_path.exists():
         actual = sha256_file(weights_path).lower()
         expected = active_m["sha256"].lower()
@@ -99,7 +97,7 @@ def run_offline_checks() -> dict:
 
 
 def run_live_comfy_smoke(active_m: dict, url: str, out_path: Path) -> None:
-    weights_path = LORA_ROOT / "releases" / active_m["filename"]
+    weights_path = RELEASES_DIR / active_m["filename"]
     if not weights_path.exists():
         print(
             f"[WARN] {weights_path} not in local releases/; assuming {active_m['filename']} is already in ComfyUI/models/loras/"

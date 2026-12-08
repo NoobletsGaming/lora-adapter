@@ -6,7 +6,6 @@ Stdlib-only helper for standalone users and HollowForge automation.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -14,38 +13,14 @@ import sys
 import urllib.request
 from pathlib import Path
 
-LORA_ROOT = Path(__file__).resolve().parent.parent
-RELEASES_DIR = LORA_ROOT / "releases"
-ACTIVE_MANIFEST = RELEASES_DIR / "active.json"
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def load_active_index() -> dict:
-    if not ACTIVE_MANIFEST.exists():
-        raise FileNotFoundError(f"Missing release index: {ACTIVE_MANIFEST}")
-    return json.loads(ACTIVE_MANIFEST.read_text(encoding="utf-8"))
-
-
-def resolve_release_manifest(index: dict, version: str | None) -> tuple[dict, str]:
-    target = version or index["active_release"]
-    if target == "active":
-        target = index["active_release"]
-
-    for entry in index.get("available_releases", []):
-        if target in (entry["release"], entry["tag"]):
-            manifest_path = LORA_ROOT / entry["manifest"]
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            return manifest, entry.get("status", "unknown")
-
-    known = ", ".join(f"{e['tag']} ({e['release']})" for e in index.get("available_releases", []))
-    raise ValueError(f"Unknown release '{target}'. Available releases: {known}")
+from lora_common import (
+    DEFAULT_COMFY_DIR,
+    LORA_ROOT,
+    RELEASES_DIR,
+    load_active_index,
+    resolve_release_manifest,
+    sha256_file,
+)
 
 
 def download_file(url: str, dest: Path) -> None:
@@ -81,13 +56,13 @@ def download_file(url: str, dest: Path) -> None:
 def main() -> int:
     p = argparse.ArgumentParser(description="Fetch and verify Strawberry Hollow LoRA weights")
     p.add_argument("--list", action="store_true", help="List available LoRA releases from releases/active.json")
-    p.add_argument("--version", default=None, help="Release tag or name (e.g. v1.1, v1.0, strawberry-hollow-v1.1)")
+    p.add_argument("--version", default=None, help="Release tag or name (e.g. v1.1, v1_1, v1.0, strawberry-hollow-v1.1)")
     p.add_argument("--dest", type=Path, default=None, help="Optional folder to copy the verified .safetensors into")
     p.add_argument("--install-comfy", action="store_true", help="Copy verified weights into <COMFYUI_DIR>/ComfyUI/models/loras/")
     p.add_argument(
         "--comfy-dir",
         type=Path,
-        default=Path(os.environ.get("COMFYUI_DIR", r"C:\AI\ComfyUI_windows_portable")),
+        default=DEFAULT_COMFY_DIR,
         help="ComfyUI installation root when using --install-comfy (default: COMFYUI_DIR env or C:\\AI\\ComfyUI_windows_portable)",
     )
     p.add_argument("--verify-only", action="store_true", help="Verify local releases/<filename> SHA-256 without downloading")

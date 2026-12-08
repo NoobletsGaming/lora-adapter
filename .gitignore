@@ -6,6 +6,9 @@ originals/*
 datasets/*
 !datasets/.gitkeep
 !datasets/README.md
+!datasets/specs/
+!datasets/specs/README.md
+!datasets/specs/*.json
 
 candidates/*
 !candidates/.gitkeep
